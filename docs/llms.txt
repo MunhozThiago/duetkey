@@ -1,0 +1,28 @@
+# DuetKey
+
+> AI keyboard firmware for the M5Stack Chain DualKey (C147, ESP32-S3).
+> Two mechanical keys control any AI frontend — hold Key1 to trigger the assistant
+> (Left Alt), tap Key2 to submit (Enter), press both keys to stop (Esc).
+> A slide switch selects between AI mode, OFF, and a Bluetooth page-turner mode
+> (PgUp/PgDn). Everything runs on the device; no computer software required.
+> Open source, MIT license. Version 1.0.0, tested on hardware 2026-12-17.
+
+## Key facts
+
+- Hardware: M5Stack Chain DualKey (SKU C147) — ESP32-S3FN8 dual-core 240 MHz, 8 MB flash, Wi-Fi 2.4 GHz, BLE 5, 2 MX-style hot-swap keys, 2 WS2812B RGB rings, 350 mAh battery, USB-C, 2x HY2.0-4P Chain Bus ports.
+- Firmware: custom build of M5Stack's factory firmware (m5stack/M5DualKey-UserDemo @ 6f8e3cc, MIT), ESP-IDF 5.5.x, target esp32s3.
+- Switch positions: LEFT = AI companion (Key1 LAlt hold / Key2 Enter / both-keys Esc chord, LEDs red+green); CENTER = OFF (keys inert, LEDs dark, BLE advertising stopped); RIGHT = page turner (Key1 PgUp / Key2 PgDn over BLE+USB HID, LEDs blue+cyan).
+- Extra features: LED auto-off after 60 s idle (wakes on keypress); USB HID and BLE HID active simultaneously; M5's web config portal retained.
+- USB identity: VID 0x303A. App mode PID 0x8000 (CDC serial + HID keyboard/mouse/consumer). Download/bootloader mode PID 0x1001 ("USB JTAG/serial debug unit").
+- Download mode entry: slide switch to center, hold Key1 (farther from lanyard hole), plug in USB-C, release Key1.
+- Flash addresses: bootloader 0x0, partition table 0x8000, application 0x20000 (8 MB flash, dio mode, 80 MHz).
+- Troubleshooting: a charge-only USB-C cable powers the device while the host sees zero enumeration (no device, no error) — the most common "bricked" cause; use a data cable and/or flip the plug 180 degrees. Software reset via USB-JTAG does not reliably reset this board; power-cycle physically after flashing.
+- Factory restore: M5Burner (Chain DualKey factory firmware) or esptool write_flash of a previously saved 8 MB backup at 0x0.
+
+## Links
+
+- [Landing page](https://munhozthiago.github.io/duetkey/): overview, modes, FAQ, flash guide
+- [Source repository](https://github.com/MunhozThiago/duetkey): firmware source, build instructions, PC-side tools for stock firmware
+- [v1.0.0 release](https://github.com/MunhozThiago/duetkey/releases/tag/v1.0.0): prebuilt bootloader, partition table, and application binaries
+- [Upstream factory firmware](https://github.com/m5stack/M5DualKey-UserDemo): M5Stack M5DualKey-UserDemo (MIT)
+- [Official product docs](https://docs.m5stack.com/en/chain/Chain_DualKey): M5Stack Chain DualKey wiki

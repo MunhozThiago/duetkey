@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://munhozthiago.github.io/duetkey/sitemap.xml
