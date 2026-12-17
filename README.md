@@ -1,6 +1,6 @@
 # DuetKey ⌨️ — AI Keyboard Firmware for Chain DualKey
 
-**[🌐 Live page](https://munhozthiago.github.io/dualkey-custom-firmware/)** ·
+**[🌐 Live page](https://munhozthiago.github.io/duetkey/)** ·
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![ESP32-S3](https://img.shields.io/badge/target-ESP32--S3-blue.svg)
 ![ESP-IDF](https://img.shields.io/badge/ESP--IDF-5.5.x-orange.svg)
