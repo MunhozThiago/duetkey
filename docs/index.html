@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DuetKey — AI Keyboard Firmware for M5Stack Chain DualKey</title>
+<meta name="description" content="DuetKey: open-source AI keyboard firmware for the M5Stack Chain DualKey (ESP32-S3). Two mechanical keys turn any AI frontend into a push-to-talk macro pad — plus a BLE page turner. No PC software required.">
+<meta property="og:title" content="DuetKey — AI Keyboard Firmware">
+<meta property="og:description" content="Two keys. Any AI. Custom ESP32-S3 firmware for the M5Stack Chain DualKey: AI companion mode, OFF, and BLE page turner — selected by the slide switch.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⌨️</text></svg>">
+<style>
+  :root {
+    --bg: #0d1117;
+    --bg2: #161b22;
+    --card: #1c2330;
+    --border: #2d3748;
+    --text: #e6edf3;
+    --muted: #9aa7b5;
+    --accent: #4ade80;
+    --accent2: #f87171;
+    --accent3: #60a5fa;
+    --cyan: #22d3ee;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+  code, .mono { font-family: "Cascadia Code", "Fira Code", Consolas, monospace; }
+
+  /* hero */
+  header.hero {
+    position: relative;
+    min-height: 420px;
+    display: flex;
+    align-items: center;
+    background:
+      radial-gradient(ellipse at 70% 20%, rgba(74,222,128,.10), transparent 50%),
+      radial-gradient(ellipse at 20% 80%, rgba(248,113,113,.10), transparent 50%),
+      linear-gradient(180deg, #0a0e14 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+  }
+  header.hero .hero-art {
+    position: absolute; right: -30px; top: 50%;
+    transform: translateY(-50%);
+    width: min(46%, 540px); opacity: .95; pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    header.hero .hero-art { display: none; }
+  }
+  header.hero .content { position: relative; padding: 70px 0; }
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .pill {
+    font-size: .75rem; padding: 3px 10px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--bg2); color: var(--muted);
+  }
+  .pill.green { color: var(--accent); border-color: rgba(74,222,128,.4); }
+  h1 {
+    font-size: clamp(2.4rem, 6vw, 3.6rem);
+    font-weight: 800; letter-spacing: -.02em; line-height: 1.1;
+  }
+  h1 .duet { color: var(--accent); }
+  .tagline { font-size: clamp(1.05rem, 2.5vw, 1.3rem); color: var(--muted); margin-top: 12px; max-width: 640px; }
+  .tagline strong { color: var(--text); }
+  .cta-row { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .btn {
+    display: inline-block; padding: 10px 20px; border-radius: 8px;
+    text-decoration: none; font-weight: 600; font-size: .95rem;
+    border: 1px solid var(--border); transition: transform .12s ease, border-color .12s ease;
+  }
+  .btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #06281a; border-color: var(--accent); }
+  .btn.primary:hover { filter: brightness(1.08); }
+  .btn.ghost { background: var(--bg2); color: var(--text); }
+
+  /* sections */
+  section { padding: 56px 0; }
+  section + section { border-top: 1px solid var(--border); }
+  h2 { font-size: 1.6rem; margin-bottom: 8px; letter-spacing: -.01em; }
+  h2 .hash { color: var(--accent); margin-right: 6px; }
+  .sub { color: var(--muted); margin-bottom: 28px; max-width: 720px; }
+
+  /* profile cards */
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+    padding: 22px; position: relative;
+  }
+  .card .pos {
+    font-size: .72rem; text-transform: uppercase; letter-spacing: .12em;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .card h3 { font-size: 1.2rem; margin-bottom: 10px; }
+  .card.left  { border-top: 3px solid var(--accent2); }
+  .card.center{ border-top: 3px solid #64748b; }
+  .card.right { border-top: 3px solid var(--accent3); }
+  .keyrow { display: flex; align-items: center; gap: 10px; margin: 8px 0; font-size: .92rem; }
+  .keycap {
+    min-width: 64px; text-align: center; padding: 4px 8px; border-radius: 6px;
+    background: var(--bg2); border: 1px solid var(--border); border-bottom-width: 3px;
+    font-family: Consolas, monospace; font-size: .82rem; font-weight: 700;
+  }
+  .keycap.red   { color: var(--accent2); }
+  .keycap.green { color: var(--accent); }
+  .keycap.blue  { color: var(--accent3); }
+  .keycap.cyan  { color: var(--cyan); }
+  .card p.note { color: var(--muted); font-size: .85rem; margin-top: 12px; }
+
+  /* feature list */
+  .features { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 14px; }
+  .feat { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 20px; }
+  .feat .ico { font-size: 1.4rem; }
+  .feat h4 { margin: 6px 0 4px; font-size: 1rem; }
+  .feat p { color: var(--muted); font-size: .88rem; }
+
+  /* steps */
+  ol.steps { margin: 8px 0 0 20px; }
+  ol.steps li { margin-bottom: 10px; }
+  pre {
+    background: #0a0e14; border: 1px solid var(--border); border-radius: 10px;
+    padding: 16px 18px; overflow-x: auto; font-size: .85rem; margin: 14px 0;
+    color: #c9d7e4;
+  }
+  pre .c { color: #6b7a8d; }
+  pre .g { color: var(--accent); }
+  .warn {
+    background: rgba(248,113,113,.08); border: 1px solid rgba(248,113,113,.35);
+    border-radius: 10px; padding: 14px 18px; margin: 16px 0; font-size: .9rem;
+  }
+  .warn strong { color: var(--accent2); }
+
+  table { width: 100%; border-collapse: collapse; margin: 14px 0; font-size: .9rem; }
+  th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--border); }
+  th { color: var(--muted); font-weight: 600; font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; }
+
+  footer {
+    border-top: 1px solid var(--border); padding: 34px 0 44px;
+    color: var(--muted); font-size: .85rem;
+  }
+  footer a { color: var(--accent3); text-decoration: none; }
+  footer a:hover { text-decoration: underline; }
+  .foot-grid { display: flex; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <svg class="hero-art" viewBox="0 0 640 440" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <defs>
+      <filter id="glowR" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="14" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <filter id="glowG" x="-80%" y="-80%" width="260%" height="260%">
+        <feGaussianBlur stdDeviation="14" result="b"/>
+        <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+      <linearGradient id="capTop" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#2a3444"/><stop offset="1" stop-color="#1a212d"/>
+      </linearGradient>
+      <radialGradient id="floorR" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#f87171" stop-opacity="0.35"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/>
+      </radialGradient>
+      <radialGradient id="floorG" cx="0.5" cy="0.5" r="0.5">
+        <stop offset="0" stop-color="#4ade80" stop-opacity="0.35"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
+      </radialGradient>
+    </defs>
+
+    <!-- circuit traces -->
+    <g stroke="#2d3748" stroke-width="2" opacity="0.8">
+      <path d="M40 60 H180 L220 100 H330"/>
+      <path d="M600 90 H470 L430 130 H360"/>
+      <path d="M30 380 H150 L190 340 H300"/>
+      <path d="M610 360 H500 L460 320 H380"/>
+      <path d="M120 20 V90"/>
+      <path d="M540 420 V350"/>
+    </g>
+    <g fill="#4ade80" opacity="0.7">
+      <circle cx="330" cy="100" r="4"/><circle cx="360" cy="130" r="4"/>
+      <circle cx="300" cy="340" r="4"/><circle cx="380" cy="320" r="4"/>
+    </g>
+    <g fill="#f87171" opacity="0.7">
+      <circle cx="120" cy="20" r="4"/><circle cx="540" cy="420" r="4"/><circle cx="40" cy="60" r="4"/><circle cx="600" cy="90" r="4"/>
+    </g>
+
+    <!-- floor glows -->
+    <ellipse cx="235" cy="330" rx="150" ry="34" fill="url(#floorR)"/>
+    <ellipse cx="435" cy="330" rx="150" ry="34" fill="url(#floorG)"/>
+
+    <!-- LEFT keycap (red / ALT) -->
+    <g>
+      <rect x="140" y="150" width="190" height="170" rx="26" fill="#141a24" stroke="#f87171" stroke-width="3" filter="url(#glowR)"/>
+      <rect x="158" y="132" width="154" height="150" rx="20" fill="url(#capTop)" stroke="#39465a" stroke-width="2"/>
+      <text x="235" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="34" font-weight="700" fill="#f87171">ALT</text>
+      <text x="235" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#8b98a8">hold = talk</text>
+    </g>
+
+    <!-- RIGHT keycap (green / ENTER) -->
+    <g>
+      <rect x="340" y="150" width="190" height="170" rx="26" fill="#141a24" stroke="#4ade80" stroke-width="3" filter="url(#glowG)"/>
+      <rect x="358" y="132" width="154" height="150" rx="20" fill="url(#capTop)" stroke="#39465a" stroke-width="2"/>
+      <text x="435" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="34" font-weight="700" fill="#4ade80">↵</text>
+      <text x="435" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#8b98a8">tap = send</text>
+    </g>
+
+    <!-- chord hint -->
+    <g opacity="0.95">
+      <path d="M235 118 C 300 70, 370 70, 435 118" stroke="#60a5fa" stroke-width="2.5" fill="none" stroke-dasharray="7 6"/>
+      <rect x="288" y="46" width="94" height="34" rx="17" fill="#141a24" stroke="#60a5fa" stroke-width="2"/>
+      <text x="335" y="69" text-anchor="middle" font-family="Consolas,monospace" font-size="16" font-weight="700" fill="#60a5fa">ESC</text>
+      <text x="335" y="102" text-anchor="middle" font-family="Consolas,monospace" font-size="12" fill="#8b98a8">both = stop</text>
+    </g>
+  </svg>
+  <div class="wrap content">
+    <div class="badge-row">
+      <span class="pill green">● open source · MIT</span>
+      <span class="pill">ESP32-S3</span>
+      <span class="pill">ESP-IDF 5.5</span>
+      <span class="pill">USB HID + BLE HID</span>
+    </div>
+    <h1><span class="duet">Duet</span>Key</h1>
+    <p class="tagline">
+      An <strong>AI keyboard</strong> firmware for the
+      <a href="https://docs.m5stack.com/en/chain/Chain_DualKey" style="color:inherit">M5Stack Chain DualKey</a> —
+      two mechanical keys, one brain. Hold one key to talk to your AI,
+      tap the other to submit, press both to stop.
+      <strong>Everything lives on the device.</strong> No drivers, no daemons, no cloud.
+    </p>
+    <div class="cta-row">
+      <a class="btn primary" href="https://github.com/MunhozThiago/dualkey-custom-firmware">Get the firmware</a>
+      <a class="btn ghost" href="#flash">Flash guide ↓</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section id="modes">
+    <h2><span class="hash">#</span>One switch, three modes</h2>
+    <p class="sub">The slide switch on the side of the DualKey picks the profile — exactly like the labels printed on the device. No menus, no apps: flip and go.</p>
+    <div class="cards">
+      <div class="card left">
+        <div class="pos">Switch · Left</div>
+        <h3>🤖 AI Companion</h3>
+        <div class="keyrow"><span class="keycap red">Key1 hold</span> Left&nbsp;Alt — push-to-talk for any AI frontend (dictation, assistant hotkeys)</div>
+        <div class="keyrow"><span class="keycap green">Key2 tap</span> Enter — submit the prompt</div>
+        <div class="keyrow"><span class="keycap">Both</span> Esc — stop generation, cancel, bail out</div>
+        <p class="note">Works with Hex, ChatGPT/Claude in the browser, OpenCode, Codex, terminal agents… anything that honors Alt / Enter / Esc. Wi-Fi + BLE + USB HID all active.</p>
+      </div>
+      <div class="card center">
+        <div class="pos">Switch · Center</div>
+        <h3>⭱ OFF</h3>
+        <div class="keyrow">Keys do nothing</div>
+        <div class="keyrow">LEDs dark</div>
+        <div class="keyrow">BLE advertising stopped</div>
+        <p class="note">Toss it in a bag without accidental keypresses. On battery the hardware cuts power in this position anyway.</p>
+      </div>
+      <div class="card right">
+        <div class="pos">Switch · Right</div>
+        <h3>📄 Page Turner</h3>
+        <div class="keyrow"><span class="keycap blue">Key1</span> Page Up</div>
+        <div class="keyrow"><span class="keycap cyan">Key2</span> Page Down</div>
+        <p class="note">Bluetooth presentation clicker for PDFs, slides, and long reads. Pair once with any laptop, tablet, or phone — then it's just a remote.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="features">
+    <h2><span class="hash">#</span>Why DuetKey?</h2>
+    <p class="sub">The stock M5Stack firmware can do some of this through its web UI — but it can't do chords, it ignores the slide switch, and its LEDs stay lit all night. DuetKey adds exactly what was missing:</p>
+    <div class="features">
+      <div class="feat"><div class="ico">🎹</div><h4>Both-keys → Esc chord</h4><p>A real "stop" gesture: hold the trigger key, tap the other, everything releases and Esc fires. Stock firmware has no chord support at all.</p></div>
+      <div class="feat"><div class="ico">🎚️</div><h4>Switch-position profiles</h4><p>The slide switch selects AI / OFF / page-turner at the firmware level, persisted through the existing NVS config.</p></div>
+      <div class="feat"><div class="ico">🔋</div><h4>LED auto-off</h4><p>Ring LEDs blank after 60 s of idle and wake on any keypress — meaningful battery life on the 350 mAh cell.</p></div>
+      <div class="feat"><div class="ico">📡</div><h4>USB + BLE simultaneously</h4><p>Wired to the desk machine and wirelessly paired with the tablet at the same time. The ESP32-S3's native USB-OTG does the heavy lifting.</p></div>
+      <div class="feat"><div class="ico">🌐</div><h4>Web config page kept</h4><p>M5's built-in configuration portal (AP mode + WebSocket UI) still works for LED colors, Wi-Fi setup, and Chain Bus expansion devices.</p></div>
+      <div class="feat"><div class="ico">🧰</div><h4>No-flash fallback tools</h4><p>Can't or won't flash? The <code>tools/</code> folder ships a Wi-Fi daemon that recreates AI mode on top of the stock firmware.</p></div>
+    </div>
+  </section>
+
+  <section id="flash">
+    <h2><span class="hash">#</span>Flash it in 5 minutes</h2>
+    <p class="sub">You need the DualKey, a USB-C cable, and ESP-IDF v5.5.x.</p>
+    <ol class="steps">
+      <li><strong>Enter download mode:</strong> slide switch to <em>center</em> → <strong>hold Key1</strong> (the key farther from the lanyard hole) → plug in USB-C → release Key1. The device shows up as <em>"USB JTAG/serial debug unit"</em> (VID:PID <code>303A:1001</code>).</li>
+      <li><strong>Back up the factory firmware</strong> (recommended — contains your Wi-Fi &amp; BLE bonds):
+        <pre><span class="c"># 8 MB dump, ~2 minutes</span>
+esptool.py --chip esp32s3 -p COM9 read_flash 0x0 0x800000 backup.bin</pre></li>
+      <li><strong>Build &amp; flash:</strong>
+        <pre><span class="c">git clone https://github.com/MunhozThiago/dualkey-custom-firmware</span>
+<span class="c">cd</span> dualkey-custom-firmware
+idf.py set-target esp32s3
+idf.py build
+idf.py -p COM9 flash</pre></li>
+      <li><strong>Flip the switch</strong> — left for AI mode, right for page turner. Profile applies within ~1 s.</li>
+    </ol>
+    <div class="warn">
+      <strong>⚠ Use a DATA USB-C cable.</strong> Charge-only cables power the device just fine
+      (its own web UI will happily report <code>usb_connected: true, 5.03 V</code>) while the host
+      sees absolutely nothing — no enumeration, no error, just silence. It is the single most
+      common way to "brick" this board in your own living room. Flip the plug 180° if a cable misbehaves.
+    </div>
+    <p class="sub" style="margin-top:18px">Want the stock firmware back? <a href="https://burner.m5stack.com/" style="color:var(--accent3)">M5Burner</a> restores it in two clicks, or write your <code>backup.bin</code> back with <code>esptool.py write_flash 0x0 backup.bin</code>.</p>
+  </section>
+
+  <section id="noflash">
+    <h2><span class="hash">#</span>Prefer not to flash?</h2>
+    <p class="sub">The <code>tools/</code> directory contains Python helpers that drive the <em>stock</em> firmware over Wi-Fi: a daemon that recreates AI mode (LAlt / Enter / Esc-chord + LED auto-off) and a mode switcher that flips between AI mapping and the factory page-turner preset. Slightly laggy (~50–200 ms) — fine for dictation, not for speed-page-turning.</p>
+    <pre><span class="c">pip install websocket-client</span>
+python tools/dk_ai_daemon.py --host &lt;dualkey-ip&gt;</pre>
+  </section>
+
+</main>
+
+<footer>
+  <div class="wrap foot-grid">
+    <div>
+      <strong style="color:var(--text)">DuetKey</strong> — two keys. Any AI.<br>
+      Custom firmware for the M5Stack Chain DualKey (C147).
+    </div>
+    <div>
+      Based on <a href="https://github.com/m5stack/M5DualKey-UserDemo">M5Stack M5DualKey-UserDemo</a>
+      (MIT) @ <code>6f8e3cc</code>.<br>
+      Chain DualKey is a product of <a href="https://www.m5stack.com">M5Stack</a> —
+      this project is not affiliated with or endorsed by M5Stack.
+    </div>
+    <div>
+      <a href="https://github.com/MunhozThiago/dualkey-custom-firmware">GitHub</a> ·
+      <a href="https://github.com/MunhozThiago/dualkey-custom-firmware/blob/main/README.md">README</a> ·
+      <a href="https://github.com/MunhozThiago/dualkey-custom-firmware/blob/main/LICENSE">LICENSE</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>

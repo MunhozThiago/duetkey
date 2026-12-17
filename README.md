@@ -1,8 +1,16 @@
-# Chain DualKey — Custom Firmware
+# DuetKey ⌨️ — AI Keyboard Firmware for Chain DualKey
 
-Personal custom firmware for the **M5Stack Chain DualKey (SKU C147)** — a 2-key
-ESP32-S3 macro pad with RGB ring LEDs, battery, and a 3-position slide switch —
-turned into an all-on-device **AI companion + page turner**. No PC software needed.
+**[🌐 Live page](https://munhozthiago.github.io/dualkey-custom-firmware/)** ·
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+![ESP32-S3](https://img.shields.io/badge/target-ESP32--S3-blue.svg)
+![ESP-IDF](https://img.shields.io/badge/ESP--IDF-5.5.x-orange.svg)
+![USB HID + BLE](https://img.shields.io/badge/HID-USB%20%2B%20BLE-9cf.svg)
+
+> **Two keys. Any AI.** — DuetKey turns the
+> **M5Stack Chain DualKey (SKU C147)** — a 2-key ESP32-S3 macro pad with RGB ring
+> LEDs, battery, and a 3-position slide switch — into an all-on-device **AI
+> keyboard**: hold one key to trigger your AI frontend, tap the other to submit,
+> press both to stop. Plus a BLE page-turner mode. No PC software needed.
 
 > Based on the official M5Stack factory firmware
 > [`m5stack/M5DualKey-UserDemo`](https://github.com/m5stack/M5DualKey-UserDemo)
