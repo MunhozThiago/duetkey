@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DualKey 控制面板</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1 data-i18n="title">DualKey 控制面板</h1>
+            <div class="header-controls">
+                <div class="language-switch">
+                    <button id="languageToggle" class="lang-btn">
+                        <span class="lang-text">EN</span>
+                        <span class="lang-icon">🌐</span>
+                    </button>
+                </div>
+                <div class="header-status">
+                    <div class="websocket-status">
+                        <span class="status-label" data-i18n="connectionStatus">连接状态:</span>
+                        <span class="status-dot online"></span>
+                        <span class="status-text" id="ws-status" data-i18n="online">在线</span>
+                    </div>
+                    <div class="last-update-status">
+                        <span class="status-label" data-i18n="lastUpdate">最后更新:</span>
+                        <span class="update-time" id="lastUpdate">--:--:--</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="main-content">
+            <!-- DualKey 自身属性 -->
+            <section class="dualkey-section">
+                <h2 data-i18n="dualkeyProperties">DualKey 属性</h2>
+                <div class="dualkey-grid">
+                    <!-- 基础信息 -->
+                    <div class="card key-status">
+                        <h3 data-i18n="basicInfo">基础信息</h3>
+                        <div class="key-container">
+                            <div class="key left-key">
+                                <div class="key-indicator active"></div>
+                                <span data-i18n="leftKey">左键</span>
+                            </div>
+                            <div class="key right-key">
+                                <div class="key-indicator"></div>
+                                <span data-i18n="rightKey">右键</span>
+                            </div>
+                        </div>
+                        
+                        <!-- RGB控制 -->
+                        <div class="rgb-picker">
+                            <div class="color-input">
+                                <label for="leftKeyColor" data-i18n="leftKeyColor">左键颜色</label>
+                                <input type="color" id="leftKeyColor" value="#ff0000" title="左键颜色选择" aria-label="左键颜色选择">
+                            </div>
+                            <div class="color-input">
+                                <label for="rightKeyColor" data-i18n="rightKeyColor">右键颜色</label>
+                                <input type="color" id="rightKeyColor" value="#00ff00" title="右键颜色选择" aria-label="右键颜色选择">
+                            </div>
+                        </div>
+                        
+                        <!-- 拨码开关位置 -->
+                        <div class="dip-switch-section">
+                            <h4 data-i18n="dipSwitchPosition">拨码开关位置</h4>
+                            <div class="single-switch-container">
+                                <div class="single-switch">
+                                    <div class="dip-switch-slider"></div>
+                                </div>
+                                <div class="switch-labels">
+                                    <span class="switch-label left" data-i18n="left">左</span>
+                                    <span class="switch-label center" data-i18n="center">中</span>
+                                    <span class="switch-label right" data-i18n="right">右</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- 电量信息 -->
+                        <div class="battery-section">
+                            <h4 data-i18n="batteryStatus">电量状态</h4>
+                            <div class="battery-container">
+                                <div class="battery-icon">
+                                    <div class="battery-level" id="batteryLevelIndicator"></div>
+                                </div>
+                                <div class="battery-info">
+                                    <span class="battery-percentage">75%</span>
+                                    <span class="charging-status charging">充电中</span>
+                                </div>
+                            </div>
+                            <div class="voltage-info">
+                                <div class="voltage-item">
+                                    <span class="label" data-i18n="batteryVoltage">电池电压:</span>
+                                    <span class="value" id="batteryVoltage">3.7V</span>
+                                </div>
+                                <div class="voltage-item">
+                                    <span class="label" data-i18n="usbVoltage">USB电压:</span>
+                                    <span class="value" id="usbVoltage">5.0V</span>
+                                </div>
+                                <div class="voltage-item">
+                                    <span class="label" data-i18n="switch1Value">拨码开关1值:</span>
+                                    <span class="value" id="switch1Value">0mV</span>
+                                </div>
+                                <div class="voltage-item">
+                                    <span class="label" data-i18n="switch2Value">拨码开关2值:</span>
+                                    <span class="value" id="switch2Value">0mV</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HID设备状态 -->
+                    <div class="card hid-status">
+                        <h3 data-i18n="hidDeviceStatus">HID 设备状态</h3>
+                        <div class="status-item">
+                            <span class="label" data-i18n="usbConnection">USB连接:</span>
+                            <span class="value" id="usbConnectionStatus" data-i18n="connected">已连接</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label" data-i18n="bluetoothConnection">蓝牙连接:</span>
+                            <span class="value" id="bleConnectionStatus" data-i18n="notConnected">未连接</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label" data-i18n="deviceName">设备名称:</span>
+                            <span class="value" id="deviceName">Chain DualKey</span>
+                        </div>
+                        <div class="status-item">
+                            <span class="label" data-i18n="deviceType">设备类型:</span>
+                            <span class="value" id="deviceType">HID Keyboard</span>
+                        </div>
+                        <div class="hid-mapping-control">
+                            <!-- 映射功能类型选择标签 -->
+                            <div class="mapping-type-selector">
+                                <span class="label" data-i18n="keyMapping">按键映射:</span>
+                                <div class="mapping-type-tabs">
+                                    <button class="map-tab-btn active" id="tabPresetMapping" data-tab="preset" data-i18n="presetMapping">预设映射</button>
+                                    <button class="map-tab-btn" id="tabCustomKeyMapping" data-tab="customKey" data-i18n="customKeyMapping">自定义按键</button>
+                                    <button class="map-tab-btn" id="tabCustomTextMapping" data-tab="customText" data-i18n="customTextMapping">自定义文本</button>
+                                </div>
+                            </div>
+
+                            <!-- 预设映射面板 -->
+                            <div id="panelPresetMapping" class="mapping-panel">
+                                <div class="preset-mapping-row">
+                                    <select id="hidMappingSelect" class="mapping-select" title="按键映射选择" aria-label="按键映射选择">
+                                        <option value="0" data-i18n="copyPaste">复制粘贴 (Ctrl+C/V)</option>
+                                        <option value="1" data-i18n="copyPasteCmd">复制粘贴 (Cmd+C/V)</option>
+                                        <option value="2" data-i18n="undoRedo">撤销重做 (Ctrl+Z/Y)</option>
+                                        <option value="3" data-i18n="undoRedoCmd">撤销重做 (Cmd+Z/Y)</option>
+                                        <option value="4" data-i18n="undoRedoCmdShift">撤销重做 (Cmd+Z / Cmd+Shift+Z)</option>
+                                        <option value="5" data-i18n="tabSwitch">标签页 (Ctrl+Tab / Ctrl+Shift+Tab)</option>
+                                        <option value="6" data-i18n="windowSwitch">窗口切换 (Alt/Tab)</option>
+                                        <option value="7" data-i18n="windowSwitchCmd">窗口切换 (Cmd/Tab)</option>
+                                        <option value="8" data-i18n="zoom">缩放 (Ctrl+Minus/Plus)</option>
+                                        <option value="9" data-i18n="zoomCmd">缩放 (Cmd+Minus/Plus)</option>
+                                        <option value="10" selected data-i18n="pageUpDown">翻页 (Page Up/Down)</option>
+                                        <option value="11" data-i18n="volumeControl">音量控制 (Vol+/-)</option>
+                                        <option value="12" data-i18n="mediaControl">媒体控制 (Prev/Next)</option>
+                                        <option value="13" data-i18n="mediaControlPlayPause">媒体控制 (PlayPause/Stop)</option>
+                                        <option value="14" data-i18n="homeEnd">HOME按键 (Home/End)</option>
+                                        <option value="15" data-i18n="upDown">方向键 (Up/Down)</option>
+                                        <option value="16" data-i18n="leftRight">方向键 (Left/Right)</option>
+                                    </select>
+                                    <button class="btn btn-secondary" id="applyMappingBtn" data-i18n="apply">应用</button>
+                                </div>
+                            </div>
+
+                            <!-- 自定义按键 / 组合键面板 -->
+                            <div id="panelCustomKeyMapping" class="mapping-panel hidden">
+                                <div class="custom-key-section">
+                                    <span class="custom-key-title" data-i18n="leftKey">左键</span>
+                                    <div class="modifier-group">
+                                        <label class="modifier-check"><input type="checkbox" id="leftModCtrl"> Ctrl</label>
+                                        <label class="modifier-check"><input type="checkbox" id="leftModShift"> Shift</label>
+                                        <label class="modifier-check"><input type="checkbox" id="leftModAlt"> Alt/Opt</label>
+                                        <label class="modifier-check"><input type="checkbox" id="leftModGui"> Win/Cmd</label>
+                                    </div>
+                                    <select id="leftKeyCodeSelect" class="key-select" title="左键键码" aria-label="左键键码选择">
+                                        <!-- 由 JS 动态填充 -->
+                                    </select>
+                                </div>
+                                <div class="custom-key-section">
+                                    <span class="custom-key-title" data-i18n="rightKey">右键</span>
+                                    <div class="modifier-group">
+                                        <label class="modifier-check"><input type="checkbox" id="rightModCtrl"> Ctrl</label>
+                                        <label class="modifier-check"><input type="checkbox" id="rightModShift"> Shift</label>
+                                        <label class="modifier-check"><input type="checkbox" id="rightModAlt"> Alt/Opt</label>
+                                        <label class="modifier-check"><input type="checkbox" id="rightModGui"> Win/Cmd</label>
+                                    </div>
+                                    <select id="rightKeyCodeSelect" class="key-select" title="右键键码" aria-label="右键键码选择">
+                                        <!-- 由 JS 动态填充 -->
+                                    </select>
+                                </div>
+                                <button class="btn btn-primary" id="applyCustomKeyBtn" data-i18n="apply">应用</button>
+                            </div>
+
+                            <!-- 自定义文本面板 -->
+                            <div id="panelCustomTextMapping" class="mapping-panel hidden">
+                                <div class="custom-text-notice">
+                                    <span class="notice-icon">⚠️</span>
+                                    <span data-i18n="customTextNoticeText">仅支持 ASCII 可打印字符，暂不支持中文等需编码文字</span>
+                                </div>
+                                <div class="custom-text-section">
+                                    <label for="leftKeyText" class="custom-text-label" data-i18n="leftKeyText">左键文本:</label>
+                                    <input type="text" id="leftKeyText" class="custom-text-input" placeholder="" maxlength="63" title="左键文本输入" aria-label="左键文本">
+                                </div>
+                                <div class="custom-text-section">
+                                    <label for="rightKeyText" class="custom-text-label" data-i18n="rightKeyText">右键文本:</label>
+                                    <input type="text" id="rightKeyText" class="custom-text-input" placeholder="" maxlength="63" title="右键文本输入" aria-label="右键文本">
+                                </div>
+                                <button class="btn btn-primary" id="applyCustomTextBtn" data-i18n="apply">应用</button>
+                            </div>
+                        </div>
+                        <div class="mapping-switches">
+                            <span class="label" data-i18n="mappingSwitch">映射开关:</span>
+                            <div class="switch-group">
+                                <div class="switch-item">
+                                    <label class="switch" for="usbMappingSwitch">
+                                        <input type="checkbox" id="usbMappingSwitch" checked title="USB映射开关" aria-label="USB映射开关">
+                                        <span class="switch-slider round"></span>
+                                    </label>
+                                    <span class="switch-label" data-i18n="usbMapping">USB映射</span>
+                                </div>
+                                <div class="switch-item">
+                                    <label class="switch" for="bleMappingSwitch">
+                                        <input type="checkbox" id="bleMappingSwitch" checked title="蓝牙映射开关" aria-label="蓝牙映射开关">
+                                        <span class="switch-slider round"></span>
+                                    </label>
+                                    <span class="switch-label" data-i18n="bluetoothMapping">蓝牙映射</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="current-mapping-status">
+                            <span class="label" data-i18n="currentMappingStatus">当前映射状态:</span>
+                            <div class="mapping-status-display">
+                                <div class="mapping-info">
+                                    <span class="mapping-name" id="currentMappingName" data-i18n="pageUpDown">翻页 (Page Up/Down)</span>
+                                    <div class="key-mapping-detail">
+                                        <span class="key-detail" id="usbMappingDetail" data-i18n="enabled">USB mode: 已启用</span>
+                                        <span class="key-detail" id="bleMappingDetail" data-i18n="enabled">BLE mode: 已启用</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="ble-actions">
+                            <button class="btn btn-primary" id="bleToggleAdvBtn" data-i18n="startBroadcast">关闭广播</button>
+                            <button class="btn btn-secondary" id="blePairingBtn" disabled data-i18n-title="pairingTip" data-i18n="pairingMode">配对模式</button>
+                        </div>
+                    </div>
+
+
+
+                    <!-- WIFI信息 -->
+                    <div class="card battery-status">
+                        <h3 data-i18n="wifiInfo">WIFI信息</h3>
+                        <div class="wifi-info">
+                            <div class="wifi-item">
+                                <span class="label" data-i18n="ssid">SSID:</span>
+                                <span class="value" id="wifiSSID">--</span>
+                            </div>
+                            <div class="wifi-item">
+                                <span class="label" data-i18n="ipAddress">IP地址:</span>
+                                <span class="value" id="wifiIP">--</span>
+                            </div>
+                            <div class="wifi-item">
+                                <span class="label" data-i18n="signalStrength">信号强度:</span>
+                                <span class="value" id="wifiRSSI">--</span>
+                            </div>
+                            <div class="wifi-item">
+                                <span class="label" data-i18n="wifiStatus">连接状态:</span>
+                                <span class="value" id="wifiStatus" data-i18n="notConnected">未连接</span>
+                            </div>
+                        </div>
+                        
+                        <!-- WIFI配置 -->
+                        <div class="wifi-config">
+                            <h4 data-i18n="wifiConfig">WIFI配置(双键长按重置)</h4>
+                            <div class="wifi-config-form">
+                                <div class="form-group">
+                                    <label for="wifiConfigSSID" data-i18n="ssid">SSID:</label>
+                                    <input type="text" id="wifiConfigSSID" class="wifi-input" placeholder="输入WiFi名称" title="WiFi网络名称" aria-label="WiFi网络名称">
+                                </div>
+                                <div class="form-group">
+                                    <label for="wifiConfigPassword" data-i18n="password">密码:</label>
+                                    <input type="password" id="wifiConfigPassword" class="wifi-input" placeholder="输入WiFi密码" title="WiFi网络密码" aria-label="WiFi网络密码">
+                                </div>
+                                <div class="form-group">
+                                    <label class="switch" for="wifiStaticIPSwitch">
+                                        <input type="checkbox" id="wifiStaticIPSwitch" title="使用静态IP地址" aria-label="使用静态IP地址">
+                                        <span class="switch-slider round"></span>
+                                    </label>
+                                    <span class="switch-label" data-i18n="useStaticIP">使用静态IP</span>
+                                </div>
+                                <div id="wifiStaticIPConfig" class="static-ip-config hidden">
+                                    <div class="form-group">
+                                        <label for="wifiStaticIP" data-i18n="ipAddress">IP地址:</label>
+                                        <input type="text" id="wifiStaticIP" class="wifi-input" placeholder="192.168.1.100" title="静态IP地址" aria-label="静态IP地址">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="wifiStaticNetmask" data-i18n="subnetMask">子网掩码:</label>
+                                        <input type="text" id="wifiStaticNetmask" class="wifi-input" placeholder="255.255.255.0" title="子网掩码" aria-label="子网掩码">
+                                    </div>
+                                    <div class="form-group">
+                                        <label for="wifiStaticGateway" data-i18n="gateway">网关:</label>
+                                        <input type="text" id="wifiStaticGateway" class="wifi-input" placeholder="192.168.1.1" title="网关地址" aria-label="网关地址">
+                                    </div>
+                                </div>
+                                <div class="wifi-config-actions">
+                                    <button class="btn btn-primary" id="wifiConfigApplyBtn" data-i18n="applyConfig">应用配置</button>
+                                    <button class="btn btn-secondary" id="wifiConfigResetBtn" data-i18n="resetConfig">重置配置</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Chain Bus 属性 -->
+            <section class="chainbus-section">
+                <h2 data-i18n="chainBusProperties">Chain Bus 属性</h2>
+                
+                <!-- Chain Bus 可视化 -->
+                <div class="chain-bus-visualization">
+                    <div class="bus-container" id="busVisualization">
+                        <!-- 左侧设备区域 -->
+                        <div class="bus-side left-bus-side" id="leftBusVisualization">
+                            <div class="bus-label" data-i18n="leftBus">左 Bus</div>
+                            <div class="bus-devices" id="leftBusDevicesVisual">
+                                <!-- 左侧设备将动态插入 -->
+                            </div>
+                        </div>
+                        
+                        <!-- 中心 Chain DualKey -->
+                        <div class="central-device">
+                            <img src="Chain_DualKey.png" alt="Chain DualKey" class="central-device-image">
+                            <div class="device-label">Chain DualKey</div>
+                        </div>
+                        
+                        <!-- 右侧设备区域 -->
+                        <div class="bus-side right-bus-side" id="rightBusVisualization">
+                            <div class="bus-label" data-i18n="rightBus">右 Bus</div>
+                            <div class="bus-devices" id="rightBusDevicesVisual">
+                                <!-- 右侧设备将动态插入 -->
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="chainbus-grid">
+                    <!-- 左Bus状态 -->
+                    <div class="card bus-status left-bus">
+                        <h3 data-i18n="leftBus">左 Bus 状态</h3>
+                        <div class="bus-info">
+                            <div class="device-count">
+                                <span class="label" data-i18n="deviceCount">设备数量:</span>
+                                <span class="value" id="leftBusDeviceCount">0</span>
+                            </div>
+                            <div class="refresh-time">
+                                <span class="label" data-i18n="refreshTime">刷新时间:</span>
+                                <span class="value" id="leftBusRefreshTime">--:--:--</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 动态设备列表 -->
+                        <div class="device-list">
+                            <h4 data-i18n="deviceList">设备列表</h4>
+                            <div class="device-container" id="leftBusDevices">
+                                <!-- 设备卡片将动态插入 -->
+                            </div>
+                        </div>
+                        
+                        <div class="bus-rgb">
+                            <label for="leftBusColorPicker" data-i18n="busRGB">总线RGB:</label>
+                            <input type="color" class="bus-color-picker" id="leftBusColorPicker" value="#000000" title="左总线RGB颜色选择" aria-label="左总线RGB颜色选择">
+                            <button class="btn btn-secondary bus-rgb-btn" id="leftBusRgbBtn" data-i18n="set">设置</button>
+                        </div>
+                        
+                        <div class="bus-enumerate">
+                            <button class="btn btn-primary" id="enumerateLeftBus" data-i18n="refreshBusEnumeration">刷新BUS枚举设备</button>
+                        </div>
+                    </div>
+
+                    <!-- 右Bus状态 -->
+                    <div class="card bus-status right-bus">
+                        <h3 data-i18n="rightBus">右 Bus 状态</h3>
+                        <div class="bus-info">
+                            <div class="device-count">
+                                <span class="label" data-i18n="deviceCount">设备数量:</span>
+                                <span class="value" id="rightBusDeviceCount">0</span>
+                            </div>
+                            <div class="refresh-time">
+                                <span class="label" data-i18n="refreshTime">刷新时间:</span>
+                                <span class="value" id="rightBusRefreshTime">--:--:--</span>
+                            </div>
+                        </div>
+                        
+                        <!-- 动态设备列表 -->
+                        <div class="device-list">
+                            <h4 data-i18n="deviceList">设备列表</h4>
+                            <div class="device-container" id="rightBusDevices">
+                                <!-- 设备卡片将动态插入 -->
+                            </div>
+                        </div>
+                        
+                        <div class="bus-rgb">
+                            <label for="rightBusColorPicker" data-i18n="busRGB">总线RGB:</label>
+                            <input type="color" class="bus-color-picker" id="rightBusColorPicker" value="#000000" title="右总线RGB颜色选择" aria-label="右总线RGB颜色选择">
+                            <button class="btn btn-secondary bus-rgb-btn" id="rightBusRgbBtn" data-i18n="set">设置</button>
+                        </div>
+                        
+                        <div class="bus-enumerate">
+                            <button class="btn btn-primary" id="enumerateRightBus" data-i18n="refreshBusEnumeration">刷新BUS枚举设备</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
+
