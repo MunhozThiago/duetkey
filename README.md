@@ -12,10 +12,10 @@
 > keyboard**: hold one key to trigger your AI frontend, tap the other to submit,
 > press both to stop. Plus a BLE page-turner mode. No PC software needed.
 
-**Status: ✅ tested on real hardware (2026-12-17)** — all three switch profiles
-verified on-device: AI mode (LAlt-hold / Enter / both-keys→Esc chord), OFF, and
-BLE+USB page turner.
-**Prebuilt binaries:** [v1.0.0 release](https://github.com/MunhozThiago/duetkey/releases/tag/v1.0.0) — no build step needed.
+**Status: ✅ tested on real hardware (2026-12-17; v1.0.1 refinements 2026-12-18)**
+— all three switch profiles verified on-device: AI mode (LAlt-hold / Enter /
+both-keys→Esc chord), OFF, and BLE+USB page turner.
+**Prebuilt binaries:** [v1.0.1 release](https://github.com/MunhozThiago/duetkey/releases/tag/v1.0.1) — no build step needed.
 
 > Based on the official M5Stack factory firmware
 > [`m5stack/M5DualKey-UserDemo`](https://github.com/m5stack/M5DualKey-UserDemo)
