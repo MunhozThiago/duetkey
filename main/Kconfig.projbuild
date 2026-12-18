@@ -17,10 +17,11 @@ menu "ESP KeyBoard Example"
 
     menu "Wireless Configuration"
         config LIGHT_SLEEP_TIMEOUT_MS
-            int "Light Sleep Timeout"
-            default 60000
+            int "LED idle-off timeout (ms)"
+            default 5000
             help
-                "Time to enter light sleep mode and close all light when no key is pressed"
+                "Time with no key activity after which the ring LEDs blank (ms).
+                Any keypress restores them. Kept short for battery life."
     endmenu
 
 endmenu

@@ -612,7 +612,7 @@ CONFIG_TUSB_PRODUCT="HID Demo"
 #
 # Wireless Configuration
 #
-CONFIG_LIGHT_SLEEP_TIMEOUT_MS=60000
+CONFIG_LIGHT_SLEEP_TIMEOUT_MS=5000
 # end of Wireless Configuration
 # end of ESP KeyBoard Example
 

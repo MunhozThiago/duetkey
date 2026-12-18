@@ -67,6 +67,11 @@ bool btn_progress_is_chord_enabled(void)
     return chord_enabled;
 }
 
+bool btn_progress_is_chord_active(void)
+{
+    return chord_latched;
+}
+
 // ---- 修饰键位掩码 ----
 #define MODIFIER_LEFT_CTRL  0x01
 #define MODIFIER_LEFT_SHIFT 0x02

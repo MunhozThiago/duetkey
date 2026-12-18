@@ -1778,6 +1778,21 @@ static void keyboard_cb(keyboard_btn_handle_t kbd_handle, keyboard_btn_report_t 
 
     btn_progress(kbd_report);
 
+    // ---- 自定义固件: chord indicator — red only while both keys are held (AI mode) ----
+    if (g_applied_profile == 1) {
+        static bool chord_led = false;
+        bool chord_now = btn_progress_is_chord_active();
+        if (chord_now != chord_led) {
+            chord_led = chord_now;
+            if (chord_now) {
+                set_key_rgb_color(1, 0xFF0000);  // 左环红
+                set_key_rgb_color(0, 0xFF0000);  // 右环红
+            } else {
+                set_profile_leds(g_profile_left_color, g_profile_right_color);
+            }
+        }
+    }
+
     /*!< Lighting with key pressed */
     if (kbd_report.key_change_num > 0) {
         for (int i = 1; i <= kbd_report.key_change_num; i++) {
@@ -1839,7 +1854,7 @@ static void apply_switch_profile(int pos)
         btn_progress_set_chord_enabled(true);
         g_usb_mapping_enabled = true;
         g_ble_mapping_enabled = true;
-        g_profile_left_color  = 0xFF0000;  // 红
+        g_profile_left_color  = 0xFFFF00;  // 黄 (red reserved for the both-keys chord)
         g_profile_right_color = 0x00FF00;  // 绿
         set_profile_leds(g_profile_left_color, g_profile_right_color);
         if (!g_ble_adv_status) {

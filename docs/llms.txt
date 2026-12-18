@@ -11,8 +11,9 @@
 
 - Hardware: M5Stack Chain DualKey (SKU C147) — ESP32-S3FN8 dual-core 240 MHz, 8 MB flash, Wi-Fi 2.4 GHz, BLE 5, 2 MX-style hot-swap keys, 2 WS2812B RGB rings, 350 mAh battery, USB-C, 2x HY2.0-4P Chain Bus ports.
 - Firmware: custom build of M5Stack's factory firmware (m5stack/M5DualKey-UserDemo @ 6f8e3cc, MIT), ESP-IDF 5.5.x, target esp32s3.
-- Switch positions: LEFT = AI companion (Key1 LAlt hold / Key2 Enter / both-keys Esc chord, LEDs red+green); CENTER = OFF (keys inert, LEDs dark, BLE advertising stopped); RIGHT = page turner (Key1 PgUp / Key2 PgDn over BLE+USB HID, LEDs blue+cyan).
-- Extra features: LED auto-off after 60 s idle (wakes on keypress); USB HID and BLE HID active simultaneously; M5's web config portal retained.
+- Switch positions: LEFT = AI companion (Key1 LAlt hold / Key2 Enter / both-keys Esc chord; Key1 ring yellow, Key2 green, both rings red while the stop chord is held); CENTER = OFF (keys inert, LEDs dark, BLE advertising stopped); RIGHT = page turner (Key1 PgUp / Key2 PgDn over BLE+USB HID, LEDs blue+cyan).
+- Extra features: LED auto-off after 5 s idle (wakes on keypress); USB HID and BLE HID active simultaneously; M5's web config portal retained.
+- Voice chain (AI dictator): DuetKey is trigger-only — it has no microphone. Pair it with any mic feeding your STT app (tested: Samsung HM1100 classic BT HFP headset; also USB mics, BT earbuds, array mics). Workflow: hold Key1 = push-to-talk, release = transcribe into the focused field, Key2 = submit, both keys = stop.
 - USB identity: VID 0x303A. App mode PID 0x8000 (CDC serial + HID keyboard/mouse/consumer). Download/bootloader mode PID 0x1001 ("USB JTAG/serial debug unit").
 - Download mode entry: slide switch to center, hold Key1 (farther from lanyard hole), plug in USB-C, release Key1.
 - Flash addresses: bootloader 0x0, partition table 0x8000, application 0x20000 (8 MB flash, dio mode, 80 MHz).

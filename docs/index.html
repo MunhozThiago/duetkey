@@ -134,7 +134,7 @@
           "name": "Does the Chain DualKey work without a computer or phone?",
           "acceptedAnswer": {
             "@type": "Answer",
-            "text": "Yes. With DuetKey installed, all key mappings run on the ESP32-S3 itself. The device pairs directly with any Bluetooth HID host — Windows, macOS, Linux, iOS, Android — and also works as a wired USB keyboard. The built-in 350 mAh battery powers it untethered, and the ring LEDs turn off after 60 seconds of idle to save power."
+            "text": "Yes. With DuetKey installed, all key mappings run on the ESP32-S3 itself. The device pairs directly with any Bluetooth HID host — Windows, macOS, Linux, iOS, Android — and also works as a wired USB keyboard. The built-in 350 mAh battery powers it untethered, and the ring LEDs turn off after 5 seconds of idle to save power."
           }
         },
         {
@@ -164,7 +164,7 @@
         { "@type": "HowToStep", "position": 1, "name": "Enter download mode", "text": "Set the slide switch to center, hold Key1 (farther from the lanyard hole), plug in a data-capable USB-C cable, then release Key1. The device enumerates as 'USB JTAG/serial debug unit' (303A:1001)." },
         { "@type": "HowToStep", "position": 2, "name": "Back up factory firmware", "text": "Run: esptool.py --chip esp32s3 -p COM9 read_flash 0x0 0x800000 backup.bin — keep the file private; it contains Wi-Fi and Bluetooth keys." },
         { "@type": "HowToStep", "position": 3, "name": "Flash DuetKey", "text": "Run: esptool.py --chip esp32s3 -p COM9 -b 460800 write_flash --flash_mode dio --flash_size 8MB --flash_freq 80m 0x0 bootloader.bin 0x8000 partition-table.bin 0x20000 duetkey-v1.0.0.bin — or use idf.py flash from source." },
-        { "@type": "HowToStep", "position": 4, "name": "Power cycle and test", "text": "Unplug and replug the device (software reset via USB-JTAG is unreliable on this board). Flip the slide switch: left = AI mode (red/green rings), center = OFF (dark), right = page turner (blue/cyan rings)." }
+        { "@type": "HowToStep", "position": 4, "name": "Power cycle and test", "text": "Unplug and replug the device (software reset via USB-JTAG is unreliable on this board). Flip the slide switch: left = AI mode (yellow/green rings, red while the stop chord is held), center = OFF (dark), right = page turner (blue/cyan rings)." }
       ]
     }
   ]
@@ -275,6 +275,7 @@
   }
   .keycap.red   { color: var(--accent2); }
   .keycap.green { color: var(--accent); }
+  .keycap.yellow{ color: #facc15; }
   .keycap.blue  { color: var(--accent3); }
   .keycap.cyan  { color: var(--cyan); }
   .card p.note { color: var(--muted); font-size: .85rem; margin-top: 12px; }
@@ -339,7 +340,7 @@
         <stop offset="0" stop-color="#2a3444"/><stop offset="1" stop-color="#1a212d"/>
       </linearGradient>
       <radialGradient id="floorR" cx="0.5" cy="0.5" r="0.5">
-        <stop offset="0" stop-color="#f87171" stop-opacity="0.35"/><stop offset="1" stop-color="#f87171" stop-opacity="0"/>
+        <stop offset="0" stop-color="#facc15" stop-opacity="0.35"/><stop offset="1" stop-color="#facc15" stop-opacity="0"/>
       </radialGradient>
       <radialGradient id="floorG" cx="0.5" cy="0.5" r="0.5">
         <stop offset="0" stop-color="#4ade80" stop-opacity="0.35"/><stop offset="1" stop-color="#4ade80" stop-opacity="0"/>
@@ -369,9 +370,9 @@
 
     <!-- LEFT keycap (red / ALT) -->
     <g>
-      <rect x="140" y="150" width="190" height="170" rx="26" fill="#141a24" stroke="#f87171" stroke-width="3" filter="url(#glowR)"/>
+      <rect x="140" y="150" width="190" height="170" rx="26" fill="#141a24" stroke="#facc15" stroke-width="3" filter="url(#glowR)"/>
       <rect x="158" y="132" width="154" height="150" rx="20" fill="url(#capTop)" stroke="#39465a" stroke-width="2"/>
-      <text x="235" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="34" font-weight="700" fill="#f87171">ALT</text>
+      <text x="235" y="222" text-anchor="middle" font-family="Consolas,monospace" font-size="34" font-weight="700" fill="#facc15">ALT</text>
       <text x="235" y="256" text-anchor="middle" font-family="Consolas,monospace" font-size="15" fill="#8b98a8">hold = talk</text>
     </g>
 
@@ -434,9 +435,9 @@
       <div class="card left">
         <div class="pos">Switch · Left</div>
         <h3>🤖 AI Companion</h3>
-        <div class="keyrow"><span class="keycap red">Key1 hold</span> Left&nbsp;Alt — push-to-talk for any AI frontend (dictation, assistant hotkeys)</div>
+        <div class="keyrow"><span class="keycap yellow">Key1 hold</span> Left&nbsp;Alt — push-to-talk for any AI frontend (dictation, assistant hotkeys)</div>
         <div class="keyrow"><span class="keycap green">Key2 tap</span> Enter — submit the prompt</div>
-        <div class="keyrow"><span class="keycap">Both</span> Esc — stop generation, cancel, bail out</div>
+        <div class="keyrow"><span class="keycap red">Both</span> Esc — stop generation, cancel, bail out</div>
         <p class="note">Works with Hex, ChatGPT/Claude in the browser, OpenCode, Codex, terminal agents… anything that honors Alt / Enter / Esc. Wi-Fi + BLE + USB HID all active.</p>
       </div>
       <div class="card center">
@@ -463,10 +464,102 @@
     <div class="features">
       <div class="feat"><div class="ico">🎹</div><h4>Both-keys → Esc chord</h4><p>A real "stop" gesture: hold the trigger key, tap the other, everything releases and Esc fires. Stock firmware has no chord support at all.</p></div>
       <div class="feat"><div class="ico">🎚️</div><h4>Switch-position profiles</h4><p>The slide switch selects AI / OFF / page-turner at the firmware level, persisted through the existing NVS config.</p></div>
-      <div class="feat"><div class="ico">🔋</div><h4>LED auto-off</h4><p>Ring LEDs blank after 60 s of idle and wake on any keypress — meaningful battery life on the 350 mAh cell.</p></div>
+      <div class="feat"><div class="ico">🔋</div><h4>LED auto-off</h4><p>Ring LEDs blank after 5 s of idle and wake on any keypress — meaningful battery life on the 350 mAh cell.</p></div>
       <div class="feat"><div class="ico">📡</div><h4>USB + BLE simultaneously</h4><p>Wired to the desk machine and wirelessly paired with the tablet at the same time. The ESP32-S3's native USB-OTG does the heavy lifting.</p></div>
       <div class="feat"><div class="ico">🌐</div><h4>Web config page kept</h4><p>M5's built-in configuration portal (AP mode + WebSocket UI) still works for LED colors, Wi-Fi setup, and Chain Bus expansion devices.</p></div>
       <div class="feat"><div class="ico">🧰</div><h4>No-flash fallback tools</h4><p>Can't or won't flash? The <code>tools/</code> folder ships a Wi-Fi daemon that recreates AI mode on top of the stock firmware.</p></div>
+    </div>
+  </section>
+
+  <section id="voice">
+    <h2><span class="hash">#</span>Use it as an AI dictator — the voice chain</h2>
+    <p class="answer">
+      <strong>DuetKey is the trigger half of a voice pipeline; it has no microphone of its own.</strong>
+      Pair it with any mic that feeds your speech-to-text app and you get hands-free AI dictation:
+      hold a key and talk, release to transcribe, tap the other key to send, press both to cancel.
+    </p>
+    <svg viewBox="0 0 940 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Voice chain diagram: microphone feeds a speech-to-text engine, whose text lands in the AI frontend; DuetKey keys gate each stage — hold Key1 to talk, tap Key2 to send, press both to stop." style="width:100%;height:auto;margin:8px 0 20px">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#64748b"/>
+        </marker>
+        <marker id="arrY" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#facc15"/>
+        </marker>
+        <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#4ade80"/>
+        </marker>
+        <marker id="arrR" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M0 0 L10 5 L0 10 z" fill="#f87171"/>
+        </marker>
+      </defs>
+
+      <!-- pipeline boxes -->
+      <g font-family="Consolas,monospace">
+        <rect x="20" y="30" width="250" height="96" rx="12" fill="#1c2330" stroke="#2d3748" stroke-width="1.5"/>
+        <text x="145" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">🎤 Microphone</text>
+        <text x="145" y="90" text-anchor="middle" font-size="12" fill="#9aa7b5">any of the mics below</text>
+        <text x="145" y="108" text-anchor="middle" font-size="12" fill="#9aa7b5">(BT HFP · USB · array)</text>
+
+        <rect x="345" y="30" width="250" height="96" rx="12" fill="#1c2330" stroke="#2d3748" stroke-width="1.5"/>
+        <text x="470" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3">🗣 Speech-to-text</text>
+        <text x="470" y="90" text-anchor="middle" font-size="12" fill="#9aa7b5">Hex dictation · Whisper ·</text>
+        <text x="470" y="108" text-anchor="middle" font-size="12" fill="#9aa7b5">OS dictation</text>
+
+        <rect x="670" y="30" width="250" height="96" rx="12" fill="#1c2330" stroke="#2d3748" stroke-width="1.5"/>
+        <text x="795" y="66" text-anchor="middle" font-size="17" font-weight="700" fill="#e6edf3"> AI frontend</text>
+        <text x="795" y="90" text-anchor="middle" font-size="12" fill="#9aa7b5">Hex · ChatGPT · Claude ·</text>
+        <text x="795" y="108" text-anchor="middle" font-size="12" fill="#9aa7b5">OpenCode · terminal agents</text>
+      </g>
+      <line x1="270" y1="78" x2="338" y2="78" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+      <line x1="595" y1="78" x2="663" y2="78" stroke="#64748b" stroke-width="2" marker-end="url(#arr)"/>
+      <text x="304" y="66" text-anchor="middle" font-size="11" fill="#64748b" font-family="Consolas,monospace">audio</text>
+      <text x="629" y="66" text-anchor="middle" font-size="11" fill="#64748b" font-family="Consolas,monospace">text</text>
+
+      <!-- DuetKey strip -->
+      <rect x="20" y="210" width="900" height="140" rx="14" fill="#141a24" stroke="#2d3748" stroke-width="1.5"/>
+      <text x="40" y="238" font-size="13" font-weight="700" fill="#9aa7b5" font-family="Consolas,monospace">⌨ DUETKEY — on-device triggers (USB or BLE HID)</text>
+
+      <g font-family="Consolas,monospace">
+        <rect x="60" y="258" width="240" height="64" rx="10" fill="#1c2330" stroke="#facc15" stroke-width="2"/>
+        <text x="180" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#facc15">Key1 hold</text>
+        <text x="180" y="304" text-anchor="middle" font-size="12" fill="#9aa7b5">push-to-talk (LAlt)</text>
+
+        <rect x="380" y="258" width="240" height="64" rx="10" fill="#1c2330" stroke="#4ade80" stroke-width="2"/>
+        <text x="500" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#4ade80">Key2 tap</text>
+        <text x="500" y="304" text-anchor="middle" font-size="12" fill="#9aa7b5">submit prompt (Enter)</text>
+
+        <rect x="700" y="258" width="200" height="64" rx="10" fill="#1c2330" stroke="#f87171" stroke-width="2"/>
+        <text x="800" y="284" text-anchor="middle" font-size="14" font-weight="700" fill="#f87171">both keys</text>
+        <text x="800" y="304" text-anchor="middle" font-size="12" fill="#9aa7b5">stop / cancel (Esc)</text>
+      </g>
+
+      <!-- gate arrows -->
+      <line x1="180" y1="258" x2="150" y2="134" stroke="#facc15" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrY)"/>
+      <line x1="500" y1="258" x2="760" y2="134" stroke="#4ade80" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrG)"/>
+      <line x1="800" y1="258" x2="830" y2="134" stroke="#f87171" stroke-width="1.8" stroke-dasharray="6 5" marker-end="url(#arrR)"/>
+      <text x="120" y="196" font-size="11" fill="#facc15" font-family="Consolas,monospace">hold = record</text>
+      <text x="640" y="180" font-size="11" fill="#4ade80" font-family="Consolas,monospace">release = transcribe → send</text>
+      <text x="836" y="196" font-size="11" fill="#f87171" font-family="Consolas,monospace">abort</text>
+    </svg>
+
+    <p class="sub">Microphone examples that work in this chain (DuetKey never touches audio — the mic feeds your STT app):</p>
+    <table>
+      <thead>
+        <tr><th>Microphone</th><th>Connection</th><th>Notes</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Samsung HM1100 (2004 headset)</td><td>Bluetooth HFP (classic)</td><td><strong>Tested end-to-end.</strong> Boom mic, 8 kHz narrowband — plenty for dictation STT; old hardware, zero latency complaints</td></tr>
+        <tr><td>Any Bluetooth headset / earbuds with mic</td><td>Bluetooth HFP/HSP</td><td>Windows exposes them as "Headset Microphone"; narrowband but reliable for speech</td></tr>
+        <tr><td>USB conference mic / lavalier</td><td>USB</td><td>Best quality tier; plug-and-play, no pairing</td></tr>
+        <tr><td>Laptop / monitor array mic</td><td>Built-in</td><td>The default; fine in quiet rooms</td></tr>
+        <tr><td>Wired headset mic (USB-C / 3.5 mm)</td><td>Wired</td><td>Zero-latency fallback when wireless is flaky</td></tr>
+      </tbody>
+    </table>
+    <div class="warn" style="background:rgba(74,222,128,.07);border-color:rgba(74,222,128,.35)">
+      <strong style="color:var(--accent)">Workflow:</strong> focus the AI app's input → <strong>hold Key1</strong> and speak →
+      release (STT transcribes into the field) → <strong>tap Key2</strong> to send → <strong>both keys</strong> if you need to
+      bail out mid-generation. Tested chain: HM1100 → Windows Hands-Free mic → Hex dictation → DuetKey, end to end.
     </div>
   </section>
 
@@ -565,7 +658,7 @@ python tools/dk_ai_daemon.py --host &lt;dualkey-ip&gt;</pre>
       <h3>Does the Chain DualKey work without a computer or phone?</h3>
       <p>Yes. With DuetKey installed, all key mappings run on the ESP32-S3 itself. The device pairs directly with
       any Bluetooth HID host — Windows, macOS, Linux, iOS, Android — and also works as a wired USB keyboard.
-      The built-in 350 mAh battery powers it untethered, and the ring LEDs turn off after 60 seconds of idle to
+      The built-in 350 mAh battery powers it untethered, and the ring LEDs turn off after 5 seconds of idle to
       save power.</p>
     </div>
 

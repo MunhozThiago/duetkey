@@ -143,6 +143,13 @@ void btn_progress_set_chord_enabled(bool enabled);
  */
 bool btn_progress_is_chord_enabled(void);
 
+/**
+ * @brief Query whether the two-key chord (both keys held) is currently active
+ *
+ * @return true while the chord latch is engaged (used for the red LED indicator)
+ */
+bool btn_progress_is_chord_active(void);
+
 #ifdef __cplusplus
 }
 #endif

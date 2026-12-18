@@ -30,7 +30,7 @@ profile**, matching the labels on the device:
 
 | Switch position | Profile | Key1 (left) | Key2 (right) | Both keys | LEDs | Radios |
 |---|---|---|---|---|---|---|
-| **Left** | 🤖 AI companion (Wi-Fi) | **LAlt held** (hotkey for AI frontends, e.g. Hex dictation) | **Enter** (submit) | **Esc** (stop/cancel) | red / green | Wi-Fi + BLE + USB HID |
+| **Left** | 🤖 AI companion (Wi-Fi) | **LAlt held** (hotkey for AI frontends, e.g. Hex dictation) | **Enter** (submit) | **Esc** (stop/cancel) | yellow / green (red = chord) | Wi-Fi + BLE + USB HID |
 | **Center** | ⭱ OFF | nothing | nothing | nothing | dark | HID disabled, BLE adv stopped |
 | **Right** | 📄 Page turner (BLE) | **PgUp** | **PgDn** | — | blue / cyan | BLE + USB HID (preset #10) |
 
@@ -39,7 +39,7 @@ Plus:
 - **Both-keys → Esc chord** in AI mode: holding Key1 (LAlt) and tapping Key2 fires
   Esc and releases everything — a proper "stop generating" gesture that the stock
   firmware cannot do.
-- **LED auto-off** after 60 s of key idle (`CONFIG_LIGHT_SLEEP_TIMEOUT_MS`):
+- **LED auto-off** after 5 s of key idle (`CONFIG_LIGHT_SLEEP_TIMEOUT_MS`):
   the WS2812 rings blank to save battery; any keypress restores the profile colors.
 - Profile changes persist through the existing NVS config (no struct/CRC changes).
 - The built-in web config page (AP `DualKey_XXXX`, `http://192.168.4.1`) still works
