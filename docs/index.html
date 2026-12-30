@@ -478,6 +478,10 @@
       Pair it with any mic that feeds your speech-to-text app and you get hands-free AI dictation:
       hold a key and talk, release to transcribe, tap the other key to send, press both to cancel.
     </p>
+      <p><strong>On Linux (Wayland)</strong>, Hex cannot bind a bare Left Alt, so DuetKey ships a small daemon:
+      Key1 hold starts Hex dictation over Wi-Fi or USB, Key2 sends Enter, both keys cancel.
+      Install with <code>tools/linux/install.sh</code> — see
+      <a href="https://github.com/MunhozThiago/duetkey/tree/main/tools/linux">tools/linux</a>.</p>
     <svg viewBox="0 0 940 380" fill="none" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Voice chain diagram: microphone feeds a speech-to-text engine, whose text lands in the AI frontend; DuetKey keys gate each stage — hold Key1 to talk, tap Key2 to send, press both to stop." style="width:100%;height:auto;margin:8px 0 20px">
       <defs>
         <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
