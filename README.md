@@ -58,6 +58,13 @@ for behavior), and an LED idle timer. A PC daemon covering those gaps lives in
   [Docs & pinout](https://docs.m5stack.com/en/chain/Chain_DualKey) ·
   ESP32-S3FN8, 2× hot-swap MX switches, 2× WS2812B, 350 mAh battery, USB-C, Chain Bus ports
 
+## Linux dictation daemon
+
+Hex on Linux cannot bind a bare Left Alt, so `tools/linux/` ships a Wi-Fi
+daemon and a USB bridge: Key1 hold starts dictation, Key2 sends Enter, both
+cancel. Install with `tools/linux/install.sh`; details in
+`tools/linux/README.md`.
+
 ## Build
 
 Requires [ESP-IDF](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/index.html)
